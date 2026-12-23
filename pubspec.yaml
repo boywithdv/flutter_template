@@ -2,13 +2,13 @@ name: flutter_template_workspace
 publish_to: 'none'
 
 environment:
-  sdk: '>=3.5.0 <4.0.0'
+  sdk: ^3.14.0
 
 workspace:
   - packages/flutter_app
 
 dev_dependencies:
-  melos: ^7.4.0
+  melos: ^8.11.1
 
 
 melos:
@@ -21,13 +21,13 @@ melos:
       description: Run Flutter tests for all packages.
 
     gen:
-      run: melos exec -- dart run build_runner build --delete-conflicting-outputs
+      run: melos exec -- dart run build_runner build
       description: Generate code for all packages.
       packageFilters:
         dependsOn: build_runner
 
     gen:watch:
-      run: melos exec -- dart run build_runner watch --delete-conflicting-outputs
+      run: melos exec -- dart run build_runner watch
       description: Watch and generate code for all packages.
       packageFilters:
         dependsOn: build_runner

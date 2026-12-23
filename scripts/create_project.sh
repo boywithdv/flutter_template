@@ -34,34 +34,43 @@ fi
 
 # テンプレートをコピー
 echo "📋 テンプレートをコピー中..."
-cp -r "$TEMPLATE_PATH" "$PROJECT_NAME"
+# Git履歴・FVMのリンク・ビルド生成物は新しいプロジェクトに持ち込まない
+mkdir "$PROJECT_NAME"
+tar -C "$TEMPLATE_PATH" \
+    --exclude=".git" --exclude=".fvm" --exclude=".dart_tool" --exclude="build" \
+    --exclude="./$PROJECT_NAME" \
+    -cf - . | tar -C "$PROJECT_NAME" -xf -
 cd "$PROJECT_NAME"
 
-# Git履歴をクリア
-echo "🗑️  Git履歴をクリア中..."
-rm -rf .git
+# Gitリポジトリを初期化
+echo "🗑️  Gitリポジトリを初期化中..."
 git init
 
 # プロジェクト名を変更
 echo "✏️  プロジェクト名を変更中..."
 
 # ルート pubspec.yaml
-sed -i.bak "s/name: flutter_template_monorepo/name: ${PROJECT_NAME}_monorepo/" pubspec.yaml
+sed -i.bak "s/^name: flutter_template_workspace/name: ${PROJECT_NAME}_workspace/" pubspec.yaml
 rm pubspec.yaml.bak
 
 # Flutterアプリの pubspec.yaml
-sed -i.bak "s/name: flutter_template/name: $PROJECT_NAME/" packages/flutter_app/pubspec.yaml
+sed -i.bak "s/^name: flutter_template/name: $PROJECT_NAME/" packages/flutter_app/pubspec.yaml
 sed -i.bak "s/description: \"A new Flutter project.\"/description: \"$PROJECT_NAME Flutter application.\"/" packages/flutter_app/pubspec.yaml
 rm packages/flutter_app/pubspec.yaml.bak
+
+# Dartコードの package: インポート
+find packages/flutter_app/lib packages/flutter_app/test -name "*.dart" \
+    -exec sed -i.bak "s/package:flutter_template\//package:$PROJECT_NAME\//g" {} +
+find packages/flutter_app/lib packages/flutter_app/test -name "*.dart.bak" -delete
 
 # ディレクトリ名を変更（オプション）
 if [ -d "packages/flutter_app" ]; then
     echo "📁 アプリディレクトリ名を変更中..."
     mv packages/flutter_app "packages/${PROJECT_NAME}_app"
     
-    # melos.yaml のパッケージパスを更新
-    sed -i.bak "s/- packages\/\*\*/- packages\/${PROJECT_NAME}_app/" melos.yaml
-    rm melos.yaml.bak
+    # ルート pubspec.yaml の workspace のパスを更新
+    sed -i.bak "s/- packages\/flutter_app/- packages\/${PROJECT_NAME}_app/" pubspec.yaml
+    rm pubspec.yaml.bak
 fi
 
 # 依存関係をインストール

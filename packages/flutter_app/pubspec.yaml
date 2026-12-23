@@ -21,7 +21,7 @@ resolution: workspace
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.14.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -35,15 +35,20 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.8
-  
+  cupertino_icons: ^2.0.0
+
+  # Material Design widgets (decoupled from the Flutter SDK since 3.47)
+  material_ui: ^1.14.0
+
   # Riverpod for state management
-  flutter_riverpod: ^3.1.0
-  riverpod_annotation: ^4.0.0
-  auto_route: ^11.1.0
-  riverpod_generator: ^4.0.0+1
-  auto_route_generator: ^10.4.0
-  shared_preferences: ^2.5.4
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
+
+  # Routing
+  auto_route: ^11.2.0
+
+  # Local key-value storage
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -56,8 +61,10 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   
-  # Riverpod code generation
-  build_runner: ^2.6.0
+  # Code generation (Riverpod / AutoRoute)
+  build_runner: ^2.16.2+1
+  riverpod_generator: ^4.0.10
+  auto_route_generator: ^10.7.0
   
   # Index file generator
   index_generator: ^4.1.2

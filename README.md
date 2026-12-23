@@ -7,7 +7,7 @@ Flutterアプリケーション開発のためのテンプレートプロジェ�
 このプロジェクトは以下の特徴を持っています：
 
 - **Melosモノレポ**: 複数のパッケージを効率的に管理
-- **Flutter 3.8.1+**: 最新のFlutter SDKに対応
+- **Flutter 3.50.4 / Dart 3.14**: FVM（`.fvmrc`）でバージョンを固定
 - **マルチプラットフォーム**: iOS、Android、Web、Desktop対応
 - **開発環境**: VS Code設定付き
 - **Riverpodアーキテクチャ**: Clean Architecture + Riverpodによる状態管理
@@ -32,7 +32,7 @@ Flutterアプリケーション開発のためのテンプレートプロジェ�
 
 ## 🚀 新しいプロジェクトを作成
 
-このテンプレートから新しいプロジェクトを作成する方法については、[TEMPLATE_USAGE.md](./TEMPLATE_USAGE.md)を参照してください。
+このテンプレートから新しいプロジェクトを作成する方法については、[TEMPLATE_USAGE.md](./doc/TEMPLATE_USAGE.md)を参照してください。
 
 ### クイックスタート
 
@@ -60,8 +60,8 @@ flutter_template/
 │       ├── macos/
 │       ├── windows/
 │       └── pubspec.yaml
-├── melos.yaml              # Melos設定
-├── pubspec.yaml            # ルートpubspec
+├── .fvmrc                  # Flutterのバージョン指定
+├── pubspec.yaml            # ルートpubspec（workspace・Melos設定）
 └── README.md
 ```
 
@@ -69,9 +69,11 @@ flutter_template/
 
 ### 前提条件
 
-- Flutter SDK 3.8.1以上
-- Dart SDK 3.0.0以上
-- Melos 6.3.3以上
+- [FVM](https://fvm.app/)
+- Flutter SDK 3.50.4（Dart 3.14.4）
+- Melos 8.11.1以上
+- Androidビルド: JDK 17以上
+- iOSビルド: Xcode（iOS 15.0以上が対象）
 
 ### インストール手順
 
@@ -82,23 +84,41 @@ flutter_template/
    cd flutter_template
    ```
 
-2. **Melosをインストール**
+2. **Flutter SDKをインストール**
+
+   ```bash
+   fvm install   # .fvmrc のバージョンを取得
+   fvm use
+   ```
+
+   以降の `flutter` / `dart` コマンドは、FVMのSDKにPATHを通すか `fvm flutter` / `fvm dart` に読み替えて実行してください。
+
+3. **Melosをインストール**
 
    ```bash
    dart pub global activate melos
    ```
 
-3. **依存関係をインストール**
+4. **依存関係をインストール**
 
    ```bash
    melos bootstrap
    ```
 
-4. **Flutter依存関係を取得**
+## 📦 主要パッケージ
 
-   ```bash
-   melos exec -- "flutter pub get"
-   ```
+| パッケージ | バージョン | 用途 |
+|---|---|---|
+| material_ui | ^1.14.0 | Material Designウィジェット |
+| flutter_riverpod / riverpod_annotation | ^3.5.0 / ^4.0.8 | 状態管理 |
+| riverpod_generator | ^4.0.10 | Riverpodのコード生成 |
+| auto_route / auto_route_generator | ^11.2.0 / ^10.7.0 | ルーティング |
+| shared_preferences | ^2.5.6 | ローカル保存 |
+| build_runner | ^2.16.2+1 | コード生成の実行 |
+| melos | ^8.11.1 | モノレポ管理 |
+
+- Flutter 3.47以降 `package:flutter/material.dart` は非推奨です。`package:material_ui/material_ui.dart` を使ってください。
+- `build_runner` 2.17系は `build` 5系が必要ですが、`auto_route_generator` と `index_generator` が未対応のため2.16系を使っています。
 
 ## 🎯 アプリケーションの実行
 
@@ -195,11 +215,19 @@ melos exec -- "flutter pub get"
 melos exec -- "flutter analyze"
 melos exec -- "flutter test"
  
-# パッケージ・依存関係のインデックスを表示
+# バレルファイル（domain.dart など）を生成
 melos index
 ```
 
-`melos index` は、ワークスペース内の全パッケージ・依存関係・スクリプトなどの一覧を表示します。パッケージの全体像や依存関係を素早く把握したいときに便利です。
+### コード生成
+
+```bash
+# Riverpod / AutoRoute のコードを生成
+melos gen
+
+# 変更を監視して自動生成
+melos gen:watch
+```
 
 ### コード分析
 
@@ -212,11 +240,10 @@ melos exec -- "flutter analyze"
 
 このプロジェクトはMelosを使用してモノレポを管理しています：
 
-- **melos.yaml**: ワークスペース設定
-- **pubspec.yaml**: ルート依存関係
+- **pubspec.yaml**: ルート依存関係・workspace・Melos設定（`melos:` セクション）
 - **packages/flutter_app/pubspec.yaml**: アプリ依存関係
 
-新しいパッケージを追加する場合は、`packages/`ディレクトリ内に作成し、`melos.yaml`に追加してください。
+新しいパッケージを追加する場合は、`packages/`ディレクトリ内に作成し、ルート`pubspec.yaml`の`workspace:`に追加してください。
 
 ## 🔧 設定ファイル
 

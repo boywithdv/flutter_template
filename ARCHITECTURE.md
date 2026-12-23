@@ -79,17 +79,20 @@ provider --> page: データを提供する
 **実装例:**
 ```dart
 // domain/providers/counter_providers.dart
-@riverpod
-Future<Counter> counter(CounterRef ref) async {
-  final repository = ref.watch(counterRepositoryProvider);
-  return await repository.getCounter();
+@Riverpod(keepAlive: true, name: 'counterNotifier')
+class CounterNotifier extends _$CounterNotifier {
+  @override
+  Future<Counter> build() async {
+    final repository = ref.read(counterRepositoryProvider);
+    return await repository.getCounter();
+  }
 }
 
 // presentation/widgets/counter_display.dart
 class CounterDisplay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final counterAsync = ref.watch(counterProvider); // Query/Subscription
+    final counterAsync = ref.watch(counterNotifier); // Query/Subscription
     return counterAsync.when(
       data: (counter) => Text('${counter.value}'),
       loading: () => CircularProgressIndicator(),
@@ -115,8 +118,8 @@ provider --> page: データを提供する
 ```dart
 // presentation/pages/counter_page.dart
 IconButton(
-  onPressed: () {
-    ref.refresh(counterProvider); // Refresh pattern
+  onPressed: () async {
+    final newValue = await ref.refresh(counterNotifier.future); // Refresh pattern
   },
   icon: Icon(Icons.refresh),
 )
@@ -137,8 +140,10 @@ provider --> page: 非同期による完了報告 or Exception
 **実装例:**
 ```dart
 // domain/providers/counter_providers.dart
-@riverpod
+@Riverpod(keepAlive: true, name: 'counterNotifier')
 class CounterNotifier extends _$CounterNotifier {
+  // build() は省略
+
   Future<void> increment() async {
     state = const AsyncValue.loading();
     try {
@@ -155,11 +160,9 @@ class CounterNotifier extends _$CounterNotifier {
 class CounterControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final counterNotifier = ref.watch(counterNotifierProvider.notifier);
-    
     return FloatingActionButton(
       onPressed: () {
-        counterNotifier.increment(); // Mutation pattern
+        ref.read(counterNotifier.notifier).increment(); // Mutation pattern
       },
       child: Icon(Icons.add),
     );
@@ -190,23 +193,26 @@ Riverpodを使用した依存性注入の例：
 
 ```dart
 // DataSourceの提供
-@riverpod
-CounterDataSource counterDataSource(CounterDataSourceRef ref) {
+@Riverpod(keepAlive: true)
+CounterDataSource counterDataSource(Ref ref) {
   return CounterDataSource();
 }
 
 // Repositoryの提供（DataSourceに依存）
-@riverpod
-CounterRepository counterRepository(CounterRepositoryRef ref) {
+@Riverpod(keepAlive: true)
+CounterRepository counterRepository(Ref ref) {
   final dataSource = ref.watch(counterDataSourceProvider);
   return CounterRepositoryImpl(dataSource);
 }
 
 // ビジネスロジックの提供（Repositoryに依存）
-@riverpod
-Future<Counter> counter(CounterRef ref) async {
-  final repository = ref.watch(counterRepositoryProvider);
-  return await repository.getCounter();
+@Riverpod(keepAlive: true, name: 'counterNotifier')
+class CounterNotifier extends _$CounterNotifier {
+  @override
+  Future<Counter> build() async {
+    final repository = ref.read(counterRepositoryProvider);
+    return await repository.getCounter();
+  }
 }
 ```
 
@@ -214,22 +220,22 @@ Future<Counter> counter(CounterRef ref) async {
 
 1. **初期化時**:
    ```
-   App → ProviderScope → CounterPage → CounterDisplay → counterProvider
+   App → ProviderScope → CounterPage → CounterDisplay → counterNotifier
    ```
 
 2. **データ取得時**:
    ```
-   counterProvider → counterRepositoryProvider → counterDataSourceProvider → CounterDataSource
+   counterNotifier → counterRepositoryProvider → counterDataSourceProvider → CounterDataSource
    ```
 
 3. **状態変更時**:
    ```
-   CounterControls → counterNotifierProvider → CounterRepositoryImpl → CounterDataSource
+   CounterControls → counterNotifier → CounterRepositoryImpl → CounterDataSource
    ```
 
 4. **UI更新時**:
    ```
-   CounterDataSource → CounterRepositoryImpl → counterNotifierProvider → CounterDisplay
+   CounterDataSource → CounterRepositoryImpl → counterNotifier → CounterDisplay
    ```
 
 ## 🚀 使用方法
@@ -244,6 +250,7 @@ flutter run
 ```bash
 cd packages/flutter_app
 dart run build_runner build
+# またはリポジトリのルートで: melos gen
 ```
 
 ### テストの実行
