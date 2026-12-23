@@ -31,8 +31,8 @@ git init
 # 3. プロジェクト名を変更
 # 以下のファイルを編集:
 # - pubspec.yaml (ルート)
-# - melos.yaml
 # - packages/flutter_app/pubspec.yaml
+# - packages/flutter_app/lib, test の package:flutter_template/ インポート
 # - .vscode/launch.json
 # - README.md
 
@@ -73,21 +73,19 @@ melos bootstrap
 ### 1. ルート pubspec.yaml
 
 ```yaml
-name: your_project_name_monorepo  # 変更
+name: your_project_name_workspace  # 変更
 ```
 
-### 2. melos.yaml
-
-```yaml
-name: your_project_name  # 変更
-```
-
-### 3. packages/flutter_app/pubspec.yaml
+### 2. packages/flutter_app/pubspec.yaml
 
 ```yaml
 name: your_project_name  # 変更
 description: "Your project description"  # 変更
 ```
+
+### 3. Dartコードのインポート
+
+`packages/flutter_app/lib` と `packages/flutter_app/test` の `package:flutter_template/` を `package:your_project_name/` に置き換えます。
 
 ### 4. .vscode/launch.json
 
@@ -121,9 +119,9 @@ description: "Your project description"  # 変更
 # ディレクトリ名を変更
 mv packages/flutter_app packages/your_project_name_app
 
-# melos.yaml を更新
-# packages: セクションを以下のように変更:
-packages:
+# ルート pubspec.yaml を更新
+# workspace: セクションを以下のように変更:
+workspace:
   - packages/your_project_name_app
 
 # .vscode/launch.json の cwd パスを更新
