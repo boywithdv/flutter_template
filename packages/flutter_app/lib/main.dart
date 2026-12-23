@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_template/domain/providers/theme_selector_provider.dart';
 import 'package:flutter_template/presentation/router/router.dart';
 import 'package:flutter_template/presentation/theme/dark_theme.dart';
 import 'package:flutter_template/presentation/theme/light_theme.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'utils/providers/shared_preferences_provider.dart';
